@@ -1,0 +1,30 @@
+services:
+  db:
+    image: mariadb:11.4
+    container_name: butarque-db
+    restart: always
+    environment:
+      MYSQL_DATABASE: butarque
+      MYSQL_USER: app_butarque
+      MYSQL_PASSWORD: butarque
+      MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+    volumes:
+      - db_data:/var/lib/mysql
+
+  wordpress:
+    image: wordpress:php8.3-apache
+    container_name: butarque-wp
+    restart: always
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: butarque
+      WORDPRESS_DB_USER: app_butarque
+      WORDPRESS_DB_PASSWORD: butarque
+    volumes:
+      - wp_data:/var/www/html
+
+volumes:
+  db_data:
+  wp_data:
