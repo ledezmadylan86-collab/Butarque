@@ -1,19 +1,31 @@
-# Proyecto Butarque
+# Mesa de Butarque · RA2 · v0.2.0
+
+> ✏️ Esto es para T10, al final. Si en main ya hay un README.md, añade estos apartados en él en vez de sustituirlo.
 
 ## Qué es
+✏️ El portal WordPress de la Mesa de Butarque…
 
-Repositorio del grupo para el proyecto Butarque (0376 IAW · 2.º ASIR). Contiene el despliegue del Mapa vivo (RA1-E3) y el análisis de la vulnerabilidad PHP2Shell (R1).
+## Qué hemos hecho
+✏️ Sprint 3 (puesta en marcha con Docker) y sprint 4 (contenidos, ajustes, seguridad).
 
 ## Documentación
+- [Acta de la reunión](docs/reunion-mesa/acta-01-12.md)
+- [Requisitos de la Mesa](docs/requisitos-mesa.md)
+- [Ajustes](docs/portal-ajustes.md)
+- [Contenidos](docs/portal-contenidos.md)
+- [Seguridad](docs/portal-seguridad.md)
+- [Publicación](docs/portal-publicacion.md)
+- ✏️ los ficheros del sprint 3
 
-- [1 · Análisis de PHP2Shell](docs/php2shell-analisis.md)
-- [2 · Procedimiento de actualización](docs/php2shell-actualizacion.md)
-- [3 · Incidencia PHP2Shell](docs/incidencias.md)
+## Cómo se usa
+✏️ Resumen y enlace a docs/portal-publicacion.md
 
 ## Quién hizo qué
+| Integrante | Tickets |
+|---|---|
+| Dylan Ledezma | ✏️ T0 acta + RN, T1, T3 Industrias, T4, T9, T10 (scrum master hoy) |
+| Katia Yagoub | ✏️ |
+| Abdelbari Benaboud | ✏️ ausente el 01/12; entrega su parte antes del 15/12 |
 
-| Parte | Fichero | Integrante |
-|---|---|---|
-| 1 · Análisis | docs/php2shell-analisis.md | Dylan Ledezma |
-| 2 · Procedimiento | docs/php2shell-actualizacion.md | Katia Fátima Yagoub Aoun |
-| 3 · Incidencia | docs/incidencias.md | Abdelbari Benaboud |
+## Incidencias
+- ✏️ problema · causa · solución · comprobación
