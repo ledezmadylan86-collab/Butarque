@@ -1,115 +1,61 @@
 # PHP2Shell · Procedimiento de actualización
+
 ## Qué hace falta
-Para comprobar y parchear PHP2Shell necesitamos:
-
-- Una máquina virtual con Ubuntu Server 24.04 y conexión a Internet.
-- Acceso a una terminal con permisos `sudo`.
-- Apache instalado y, si el servidor utiliza PHP, el conector correspondiente: `mod_php`, PHP-FPM o `php-cgi`.
-- Los repositorios de paquetes de Ubuntu disponibles para instalar las actualizaciones de seguridad.
-
-PHP2Shell afecta al intérprete PHP y permite ejecutar código en el servidor sin autenticación. Para solucionarlo, es necesario actualizar PHP a una versión que incluya el parche. Si no es posible actualizarlo, la medida indicada es desconectar la web afectada.
+- Un servidor Ubuntu (en mi caso, **Ubuntu 26.04.1 LTS "resolute"**) con acceso a Internet.
+- Un usuario con permisos de `sudo`.
+- Saber qué PHP tiene instalado el servidor:
+```bash
+  php -v
+  dpkg -l | grep php
+```
+  En mi VM: **PHP 8.5.4** (paquetes `php8.5-cli`, `php8.5-common`, `libapache2-mod-php8.5`…), instalado desde los repositorios oficiales de Ubuntu.
+- Que el servidor tenga activado el repositorio de seguridad (`resolute-security`), que es por donde llegan los parches.
 
 ## Cómo saber si un servidor está parcheado
-
-**1. Identificar el conector entre Apache y PHP.**
-
-Ejecutamos los siguientes comandos:
-
 ```bash
-sudo apache2ctl -M | grep -i php
-systemctl is-active php8.3-fpm
+apt policy php8.5-cli
 ```
+Se comparan dos líneas:
+- **Instalados**: la versión que tiene el servidor.
+- **Candidato**: la última versión disponible en los repositorios.
 
-El primer comando muestra los módulos de Apache relacionados con PHP. Si aparece `php_module (shared)`, el servidor utiliza `mod_php`, que es el conector más expuesto según la documentación del problema.
+Si las dos coinciden y la versión viene de `resolute-security` → **parcheado**.
+Si *Instalados* es menor que *Candidato* → **falta el parche**.
+Si sale `(ninguno)` o `php: command not found` → no tiene PHP, **no afectado**.
 
-El segundo comando comprueba si el servicio PHP-FPM está activo. Si devuelve `active`, estamos utilizando PHP-FPM. Si no aparece ningún módulo o servicio activo, debemos comprobar qué configuración utiliza el servidor.
-
-**2. Consultar la versión de PHP instalada.**
-
-```bash
-php -v
+En mi VM salió:
 ```
-
-Este comando muestra la versión de PHP, pero no permite confirmar por sí solo si el parche está aplicado, porque Ubuntu puede incorporar la corrección sin cambiar la versión principal de PHP.
-
-**3. Actualizar la lista de paquetes disponibles.**
-
-```bash
-sudo apt update
+php8.5-cli:
+  Instalados: 8.5.4-0ubuntu1.5
+  Candidato:  8.5.4-0ubuntu1.5
+  *** 8.5.4-0ubuntu1.5 500
+        500 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages
+      8.5.4-0ubuntu1 500
 ```
-
-Este comando descarga la información más reciente de los repositorios configurados para conocer las versiones de los paquetes disponibles.
-
-**4. Comprobar la versión instalada del paquete.**
-
-```bash
-apt policy php8.3-cli
-```
-
-El comando muestra la versión instalada y las versiones disponibles en los repositorios. En Ubuntu Server 24.04, según el procedimiento del sprint, la versión corregida de referencia es `8.3.6-0ubuntu0.24.04.13` o superior.
-
-Si la versión instalada es igual o superior a esa referencia, el paquete ya está parcheado. Si es inferior, debemos actualizarlo.
-
-Si aparece `(none)` en la versión instalada, significa que ese paquete no está instalado. Si no tenemos PHP instalado, la VM no está afectada por esta vulnerabilidad de PHP; debemos dejar constancia de ello en la documentación.
+La versión original de la distribución es `8.5.4-0ubuntu1`; la instalada es `8.5.4-0ubuntu1.5`, la actualización de seguridad.
 
 ## Cómo se parchea
-
-Si el paquete instalado tiene una versión anterior a la corregida, ejecutamos:
-
 ```bash
-sudo apt install --only-upgrade php8.3-cli php8.3-common libapache2-mod-php8.3 php8.3-fpm php8.3-cgi
+sudo apt update                        # refresca la lista de paquetes
+apt list --upgradable | grep php       # ¿hay versiones nuevas de PHP?
+sudo apt install --only-upgrade 'php8.5*' libapache2-mod-php8.5
 ```
-
-Este comando actualiza los paquetes indicados que ya están instalados, sin instalar los que no lo están. La opción `--only-upgrade` permite actualizar los paquetes existentes sin añadir automáticamente los que falten.
-
-Los paquetes incluidos corresponden al intérprete PHP de línea de comandos, los componentes comunes de PHP y los conectores o modos de ejecución para Apache, PHP-FPM y CGI.
-
-Después de actualizar PHP, reiniciamos Apache:
-
+Como el servidor usa PHP dentro de Apache (`libapache2-mod-php8.5`), después hay que reiniciarlo para que cargue la versión nueva:
 ```bash
 sudo systemctl restart apache2
 ```
-
-El reinicio permite que Apache vuelva a cargar PHP con los componentes actualizados.
-
-Si el servidor utiliza PHP-FPM, también reiniciamos su servicio:
-
-```bash
-sudo systemctl restart php8.3-fpm
-```
-
-La actualización del paquete es la medida necesaria para corregir la vulnerabilidad. Si no podemos actualizar PHP, debemos desconectar la web afectada.
+En mi VM, `apt list --upgradable | grep php` no devolvió nada: el servidor ya tenía la última versión de seguridad, así que no hizo falta instalar nada.
 
 ## Cómo se comprueba después
-
-**1. Volver a consultar la versión instalada.**
-
 ```bash
-apt policy php8.3-cli
+apt policy php8.5-cli     # Instalados = Candidato
+php -v                    # PHP 8.5.4
+apt list --upgradable | grep php   # no debe salir nada
 ```
+Resultado en mi VM: `Instalados: 8.5.4-0ubuntu1.5`, igual que el candidato → **servidor parcheado**.
 
-Comprobamos que la versión instalada sea `8.3.6-0ubuntu0.24.04.13` o superior. Esta consulta permite verificar que el paquete de Ubuntu contiene la actualización de seguridad indicada en el procedimiento.
-
-**2. Comprobar el estado de los servicios.**
-
+También comprobé que el Mapa vivo sigue funcionando:
 ```bash
-sudo systemctl status apache2
-systemctl is-active php8.3-fpm
+curl http://localhost:8090/api/salud
+# {"estado":"ok","puntos":21}
 ```
-
-El primer comando permite comprobar el estado de Apache. El segundo permite verificar si PHP-FPM está activo, cuando se utiliza ese conector.
-
-**3. Registrar los resultados.**
-
-Debemos anotar el conector utilizado por Apache y la versión del paquete `php8.3-cli` antes y después de la actualización. Si PHP no está instalado, también debemos documentarlo.
-
-**Resultados de nuestra VM:**
-
-- Conector Apache-PHP: [indicar el resultado obtenido].
-- Versión instalada antes de actualizar: [indicar la versión o `none`].
-- Versión instalada después de actualizar: [indicar la versión o `none`].
-- Estado final de Apache: [indicar el resultado].
-- Estado final de PHP-FPM, si corresponde: [indicar el resultado].
-- Resultado: [parche aplicado y comprobado / PHP no instalado].
-
-Con estas comprobaciones queda documentado el procedimiento seguido y el estado de PHP en nuestra máquina virtual.
