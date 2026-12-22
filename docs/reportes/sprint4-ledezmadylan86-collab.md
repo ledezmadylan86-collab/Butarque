@@ -1,22 +1,17 @@
-# Reporte · Sprint 4 · Dylan Ledezma · T3, T4, T8, T9
-
-
 ## Qué he hecho
-arrelgé los fallos que me daba
+Mi página de la capa Industrias (T3), los ajustes del portal (T4), el procedimiento de publicación (T9) y mis docs (T8).
 
 ## Cómo lo he hecho
-cambiando el slug
+Desde el panel de WordPress con mi usuario dylan y comprobando con curl.
 
 ## Evidencias
-de 301 a 200 OK
+/capas/ y /capas/industrias/ dan 200 OK.
 
 ## Qué me falló
-el slug de industrias
-
-
+/capas/industrias/ daba 301. Causa: el slug estaba mal. Solución: lo cambié a industrias. Comprobación: curl da 200 OK.
 
 ## Qué no he entendido
-muchos comandos al principio del todo y el orden de hacer todo
+Muchos comandos al principio y el orden de hacer todo.
 
 ## Uso de IA
- Solo para aprender, yo busqué como hacerlo preguntando a Katia
+Usé Claude para entender los pasos, los comandos de git, los errores y la estructura de los .md. Lo de WordPress y las comprobaciones lo hice yo.
