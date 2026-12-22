@@ -1,16 +1,22 @@
-## que he hecho 
+## Qué he hecho
 Primero he creado las capas, he puesto las zonas horarias y he puesto los enlaces permanentes.
-### Como lo he hecho
-Puse generales con madrid, 
+
+### Cómo lo he hecho
+Puse generales con Madrid,
 en lectura puse inicio
-y en enlaces permanentes puse al nombre.
+y en enlaces permanentes puse el nombre.
 
 ### Respuestas
+a) La hora de Madrid. b) Inicio y Noticias. c) mod_rewrite. d) .htaccess.
 
-a la hora de Madrid, inicio y noticias
+### Problemas
+El 301 era por el slug, lo arreglé y al final me daba 200 OK.
 
-y en 
+### Mi capa
+Industrias · http://IP-DEL-PORTAL:8080/capas/industrias/
+curl -s "http://localhost:8090/api/puntos?capa=industrias-y-tejido-productivo" | python3 -m json.tool --no-ensure-ascii | grep '"titulo"'
 
-###problemas
+### Fuentes
+WordPress.org. (s. f.). Settings general screen. https://wordpress.org/documentation/article/settings-general-screen/
 
-el 301 era la causa del slug que lo arreglé y al final me ponía Ok
+WordPress.org. (s. f.). Settings permalinks screen. https://wordpress.org/documentation/article/settings-permalinks-screen/
