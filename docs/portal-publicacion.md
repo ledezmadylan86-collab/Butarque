@@ -1,6 +1,6 @@
 # Procedimiento de publicación del portal
 ## Dónde está y cómo se entra
-http://172.50.10.94:8080/wp-admin · IP con: ip a 
+http://IP-DEL-PORTAL:8080/wp-admin · IP con: ip a 
 ## Cómo se arranca y se para
 cd ~/butarque-portal · arrancar: sudo docker compose up -d  · 
 comprobar: sudo docker compose ps  · parar: sudo docker compose down 
